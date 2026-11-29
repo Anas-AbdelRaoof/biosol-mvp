@@ -7,10 +7,10 @@
 ### 2.1. File overview - get the [info](PLAN.md#file-overview) about File overview group - _DONE_
 * #### 2.1.1. File info - get the [info](PLAN.md#file-info) about `File info` block - _DONE_
 * #### 2.1.2 File ND - get [info](PLAN.md#file-nd) about `File ND` block - _DONE_
-### 2.2. Cleaning and preparation - get [info](PLAN.md#cleaning-and-preparation) about this group
-* #### 2.2.1. Clean column [X] by replacing NaN with [Y] - get [info](PLAN.md#clean-column-x-by-replacing-nan-with-y) about `Cleaning column [X] by replacing NaN with [Y]` block
-* #### 2.2.2. Transform column [X] - get [info](PLAN.md#transform-cloumn-x) about `Transform column [X]` block
-* #### 2.2.3. Filter genes by [X] and [Y] - get [info](PLAN.md#filter-genes-by-x-and-y) about `Filter genes by [X] and [Y]` block
+### 2.2. Cleaning and preparation - get [info](PLAN.md#cleaning-and-preparation) about this group - _DONE_
+* #### 2.2.1. Clean column [X] by replacing NaN with [Y] - get [info](PLAN.md#clean-column-x-by-replacing-nan-with-y) about `Cleaning column [X] by replacing NaN with [Y]` block - _DONE_
+* #### 2.2.2. Transform column [X] - get [info](PLAN.md#transform-cloumn-x) about `Transform column [X]` block - _DONE_
+* #### 2.2.3. Filter genes by [X] and [Y] - get [info](PLAN.md#filter-genes-by-x-and-y) about `Filter genes by [X] and [Y]` block - _DONE_
 ### 2.3. Data visualization and comparing - get [info](PLAN.md#data-visualization-and-comparing) about this group
 * #### 2.3.1. Box plot - get [info](PLAN.md#box-plot) about `Box plot` block
 * #### 2.3.2. Correlation heatmap using [X] - get [info](PLAN.md#correlation-heatmap-using-x) about `Correlation heatmap using [x]` block
