@@ -5,6 +5,7 @@ from app.engine.overview import get_file_info, get_file_nd
 from app.engine.cleaning import clean_column, transform_column, filter_genes
 from app.engine.viz import generate_box_plot, generate_correlation_heatmap, generate_pca_plot
 
+# TEST CASES FOR OVERVIEW FUNCTIONS
 def test_get_file_info():
     data = {
         'GeneID': ['G1', 'G2', 'G3'],
@@ -38,6 +39,7 @@ def test_get_file_nd_empty():
     nd = get_file_nd(df)
     assert "empty" in nd.lower()
 
+# TEST CASES FOR CLEANING FUNCTIONS
 def test_clean_column():
     data = {
         'GeneID': ['G1', 'G2', 'G3'],
@@ -78,6 +80,7 @@ def test_filter_genes():
     assert len(filtered) == 1
     assert filtered.iloc[0]['GeneID'] == 'G1'
 
+# TEST CASES FOR VISUALIZATION FUNCTIONS
 def test_generate_box_plot():
     data = {
         'GeneID': ['G1', 'G2'],
@@ -122,3 +125,29 @@ def test_generate_pca_plot():
     assert isinstance(fig_dict, dict)
     assert 'data' in fig_dict
     assert 'layout' in fig_dict
+
+# TEST CASES FOR ANALYSIS FUNCTIONS
+def test_differential_expression_and_volcano():
+    from app.engine.analysis import differential_expression_analysis, generate_volcano_plot
+    data = {
+        'GeneID': ['G1', 'G2', 'G3', 'G4', 'G5'],
+        'Control_1': [10.0, 100.0, 50.0, 20.0, 10.0],
+        'Control_2': [12.0, 105.0, 48.0, 22.0, 11.0],
+        'Treatment_1': [10.0, 10.0, 500.0, 20.0, 5.0],
+        'Treatment_2': [11.0, 12.0, 490.0, 21.0, 6.0]
+    }
+    df = pd.DataFrame(data)
+    control_cols = ['Control_1', 'Control_2']
+    treatment_cols = ['Treatment_1', 'Treatment_2']
+    
+    deg_results = differential_expression_analysis(df, control_cols, treatment_cols)
+    assert isinstance(deg_results, list)
+    assert len(deg_results) == 5
+    assert "Gene ID" in deg_results[0]
+    assert "Fold Change" in deg_results[0]
+    assert "P-value" in deg_results[0]
+
+    volcano_dict = generate_volcano_plot(deg_results, p_threshold=0.05, fc_threshold=1.0)
+    assert isinstance(volcano_dict, dict)
+    assert 'data' in volcano_dict
+    assert 'layout' in volcano_dict

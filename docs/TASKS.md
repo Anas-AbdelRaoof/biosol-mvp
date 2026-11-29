@@ -2,7 +2,7 @@
 * _**Notice: read the source/info of each part that refers to its specific details in `PLAN.md`, don't create data or things not here or in `PLAN.md`.**_
 ## 1. Architecture (files and folders names, no code) and requirements.txt - DONE
 **Create the architecture of the app, the folders names (and files if needed), `requirements.txt` containing the Python deps of every needed library and frameworks. Don't write any code in this step, only the architecture design.**
-## 2. Data Analysis Engine
+## 2. Data Analysis Engine - _DONE_
 **The part for data analysis parts and blocks.**
 ### 2.1. File overview - get the [info](PLAN.md#file-overview) about File overview group - _DONE_
 * #### 2.1.1. File info - get the [info](PLAN.md#file-info) about `File info` block - _DONE_
@@ -15,9 +15,9 @@
 * #### 2.3.1. Box plot - get [info](PLAN.md#box-plot) about `Box plot` block - _DONE_
 * #### 2.3.2. Correlation heatmap using [X] - get [info](PLAN.md#correlation-heatmap-using-x) about `Correlation heatmap using [x]` block - _DONE_
 * #### 2.3.3. PCA plot grouped by [X] - get [info](PLAN.md#pca-plot-grouped-by-x) about `PCA plotg rouped by [X]` block - _DONE_
-### 2.4. Data analysis - get [info](PLAN.md#data-analysis) about `Data analysis` group
-* #### 2.4.1. Differential expression (DEG) between [X] and [Y] - get [info](PLAN.md#differential-expression-deg-between-x-and-y) about `Differential expression (DEG) between [X] and [Y]` block
-* #### 2.4.2. Volcano plot using [X] and [Y] - get [info](PLAN.md#volcano-plot-using-x-and-y) about `Volcano plot using [X] and [Y]` block
+### 2.4. Data analysis - get [info](PLAN.md#data-analysis) about `Data analysis` group - _DONE_
+* #### 2.4.1. Differential expression (DEG) between [X] and [Y] - get [info](PLAN.md#differential-expression-deg-between-x-and-y) about `Differential expression (DEG) between [X] and [Y]` block - _DONE_
+* #### 2.4.2. Volcano plot using [X] and [Y] - get [info](PLAN.md#volcano-plot-using-x-and-y) about `Volcano plot using [X] and [Y]` block - _DONE_
 **At the end create tests on these functions, you can use `pytest` or other libraries.**
 ## 3. Frontend: First Page - Uploading File
 **The first page for uploading CSV file.**
