@@ -11,10 +11,10 @@
 * #### 2.2.1. Clean column [X] by replacing NaN with [Y] - get [info](PLAN.md#clean-column-x-by-replacing-nan-with-y) about `Cleaning column [X] by replacing NaN with [Y]` block - _DONE_
 * #### 2.2.2. Transform column [X] - get [info](PLAN.md#transform-cloumn-x) about `Transform column [X]` block - _DONE_
 * #### 2.2.3. Filter genes by [X] and [Y] - get [info](PLAN.md#filter-genes-by-x-and-y) about `Filter genes by [X] and [Y]` block - _DONE_
-### 2.3. Data visualization and comparing - get [info](PLAN.md#data-visualization-and-comparing) about this group
-* #### 2.3.1. Box plot - get [info](PLAN.md#box-plot) about `Box plot` block
-* #### 2.3.2. Correlation heatmap using [X] - get [info](PLAN.md#correlation-heatmap-using-x) about `Correlation heatmap using [x]` block
-* #### 2.3.3. PCA plot grouped by [X] - get [info](PLAN.md#pca-plot-grouped-by-x) about `PCA plotg rouped by [X]` block
+### 2.3. Data visualization and comparing - get [info](PLAN.md#data-visualization-and-comparing) about this group - _DONE_
+* #### 2.3.1. Box plot - get [info](PLAN.md#box-plot) about `Box plot` block - _DONE_
+* #### 2.3.2. Correlation heatmap using [X] - get [info](PLAN.md#correlation-heatmap-using-x) about `Correlation heatmap using [x]` block - _DONE_
+* #### 2.3.3. PCA plot grouped by [X] - get [info](PLAN.md#pca-plot-grouped-by-x) about `PCA plotg rouped by [X]` block - _DONE_
 ### 2.4. Data analysis - get [info](PLAN.md#data-analysis) about `Data analysis` group
 * #### 2.4.1. Differential expression (DEG) between [X] and [Y] - get [info](PLAN.md#differential-expression-deg-between-x-and-y) about `Differential expression (DEG) between [X] and [Y]` block
 * #### 2.4.2. Volcano plot using [X] and [Y] - get [info](PLAN.md#volcano-plot-using-x-and-y) about `Volcano plot using [X] and [Y]` block

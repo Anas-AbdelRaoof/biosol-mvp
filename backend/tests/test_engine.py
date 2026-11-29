@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 from app.engine.overview import get_file_info, get_file_nd
 from app.engine.cleaning import clean_column, transform_column, filter_genes
+from app.engine.viz import generate_box_plot, generate_correlation_heatmap, generate_pca_plot
 
 def test_get_file_info():
     data = {
@@ -73,9 +74,51 @@ def test_filter_genes():
     }
     df = pd.DataFrame(data)
     # X = 10, Y = 2 (minimum expression 10 in at least 2 samples)
-    # G1: Sample1(10), Sample2(20), Sample3(15) -> 3 samples >= 10. Pass.
-    # G2: 0, 0, 1 -> 0 samples >= 10. Fail.
-    # G3: 5, 5, 5 -> 0 samples >= 10. Fail.
     filtered = filter_genes(df, x_min_expr=10.0, y_min_samples=2)
     assert len(filtered) == 1
     assert filtered.iloc[0]['GeneID'] == 'G1'
+
+def test_generate_box_plot():
+    data = {
+        'GeneID': ['G1', 'G2'],
+        'Control_1': [10.0, 20.0],
+        'Control_2': [12.0, 22.0]
+    }
+    df = pd.DataFrame(data)
+    fig_dict = generate_box_plot(df)
+    assert isinstance(fig_dict, dict)
+    assert 'data' in fig_dict
+    assert 'layout' in fig_dict
+
+def test_generate_correlation_heatmap():
+    data = {
+        'GeneID': ['G1', 'G2', 'G3'],
+        'Control_1': [10.0, 20.0, 30.0],
+        'Control_2': [12.0, 21.0, 29.0],
+        'Treatment_1': [5.0, 15.0, 25.0]
+    }
+    df = pd.DataFrame(data)
+    fig_dict = generate_correlation_heatmap(df, method='pearson')
+    assert isinstance(fig_dict, dict)
+    assert 'data' in fig_dict
+    assert 'layout' in fig_dict
+
+def test_generate_pca_plot():
+    data = {
+        'GeneID': ['G1', 'G2', 'G3', 'G4', 'G5'],
+        'Control_1': [10.0, 20.0, 30.0, 40.0, 50.0],
+        'Control_2': [11.0, 19.0, 31.0, 39.0, 51.0],
+        'Treatment_1': [100.0, 200.0, 300.0, 400.0, 500.0],
+        'Treatment_2': [105.0, 195.0, 305.0, 395.0, 505.0]
+    }
+    df = pd.DataFrame(data)
+    group_map = {
+        'Control_1': 'Control',
+        'Control_2': 'Control',
+        'Treatment_1': 'Treatment',
+        'Treatment_2': 'Treatment'
+    }
+    fig_dict = generate_pca_plot(df, group_mapping=group_map)
+    assert isinstance(fig_dict, dict)
+    assert 'data' in fig_dict
+    assert 'layout' in fig_dict
