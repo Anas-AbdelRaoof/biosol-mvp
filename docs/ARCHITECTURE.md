@@ -31,8 +31,8 @@ biosol-mvp/
 │   │   │   ├── landing/     # First page components
 │   │   │   ├── workspace/   # Second page components
 │   │   │   │   ├── Canvas.js
-│   │   │   │   ├── SidebarRight.js
-│   │   │   │   └── SidebarLeft.js
+│   │   │   │   ├── RightSidebar.js
+│   │   │   │   └── LeftSidebar.js
 │   │   │   └── nodes/       # React Flow custom nodes (Yellow, Lime, Orange, Blue)
 │   │   ├── hooks/
 │   │   ├── services/       # API integration
