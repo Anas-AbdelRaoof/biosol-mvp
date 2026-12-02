@@ -34,10 +34,16 @@ async def upload_file(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Only CSV file type is supported.")
     
     contents = await file.read()
+    if len(contents) == 0:
+        raise HTTPException(status_code=400, detail="The uploaded file is empty.")
+
     try:
         df = pd.read_csv(io.BytesIO(contents))
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Invalid CSV file: {str(e)}")
+
+    if df.empty or len(df.columns) == 0:
+        raise HTTPException(status_code=400, detail="The CSV file contains no data or columns.")
     
     session_store["df"] = df
     session_store["filename"] = file.filename
