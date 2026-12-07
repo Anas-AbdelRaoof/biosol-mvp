@@ -20,7 +20,7 @@ const initialNodes = [
         <div className="p-3 bg-red-600 text-white rounded-xl shadow-md min-w-[200px]">
           <div className="text-[10px] uppercase tracking-wider font-bold opacity-80">Starting Node</div>
           <div className="text-sm font-extrabold">📁 Uploaded CSV File</div>
-          <div className="text-[11px] opacity-90 mt-1">Ready for analysis</div>
+          <div className="text-[11px] opacity-90 mt-1">Right-click block to delete</div>
         </div>
       ),
       type: 'upload',
@@ -141,7 +141,7 @@ export default function Canvas({ onSelectNode, uploadedFileData }) {
                 <span className="w-2 h-2 rounded-full bg-red-500"></span>
               </div>
               <div className={`text-sm font-extrabold ${textClass}`}>{blockInfo.label}</div>
-              <div className="text-[10px] text-gray-500 mt-1">Click to inspect / run</div>
+              <div className="text-[10px] text-gray-500 mt-1">Right-click to delete</div>
             </div>
           ),
           type: blockInfo.type,
@@ -162,6 +162,22 @@ export default function Canvas({ onSelectNode, uploadedFileData }) {
     }
   };
 
+  // Right-click on node to delete
+  const handleNodeContextMenu = (event, node) => {
+    event.preventDefault();
+    // Do not delete starting upload node if desired, or allow deleting any node except starting upload node
+    if (node.id === 'upload-node-1') {
+      showError("Cannot delete the starting Uploaded CSV File node.");
+      return;
+    }
+
+    setNodes((nds) => nds.filter((n) => n.id !== node.id));
+    setEdges((eds) => eds.filter((e) => e.source !== node.id && e.target !== node.id));
+    if (onSelectNode) {
+      onSelectNode(null);
+    }
+  };
+
   return (
     <div className="flex-1 h-full relative bg-slate-50" ref={reactFlowWrapper}>
       {/* Error banner for invalid connection attempts */}
@@ -176,7 +192,7 @@ export default function Canvas({ onSelectNode, uploadedFileData }) {
       <div className="absolute top-4 left-4 z-10 bg-white/90 backdrop-blur-xs border border-gray-200 px-4 py-2.5 rounded-xl shadow-sm flex items-center space-x-2 text-xs text-gray-700">
         <Info className="w-4 h-4 text-red-600 shrink-0" />
         <span>
-          <strong className="text-gray-900">Path Rule:</strong> Upload → Clean → Filter → Transform. Volcano plot requires DEG Table.
+          <strong className="text-gray-900">Tip:</strong> Right-click any block on the canvas to delete it.
         </span>
       </div>
 
@@ -190,6 +206,7 @@ export default function Canvas({ onSelectNode, uploadedFileData }) {
         onDrop={onDrop}
         onDragOver={onDragOver}
         onNodeClick={handleNodeClick}
+        onNodeContextMenu={handleNodeContextMenu}
         fitView
       >
         <Background color="#cbd5e1" gap={20} size={1} />

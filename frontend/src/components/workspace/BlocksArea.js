@@ -177,7 +177,7 @@ export default function RightSidebar({ onAddNode }) {
       </div>
 
       <div className="p-3 border-t border-gray-200 bg-gray-50 text-[11px] text-gray-500 text-center">
-        Strict connection rules enforced by BioSol engine
+        Strict connection rules enforced by Biosol engine
       </div>
     </aside>
   );
