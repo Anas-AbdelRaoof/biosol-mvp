@@ -1,25 +1,79 @@
 import React, { useState } from 'react';
-import { Play, FileText, BarChart2, PieChart, Activity, Layers, CheckCircle2, Sliders, RefreshCw, Filter } from 'lucide-react';
+import { Play, FileText, BarChart2, PieChart, Activity, Layers, CheckCircle2, Sliders, RefreshCw, Filter, AlertCircle } from 'lucide-react';
+import {
+  getFileInfo,
+  getFileNd,
+  cleanColumn,
+  filterGenes,
+  transformColumn,
+  getBoxPlot,
+  getHeatmap,
+  getPca,
+  runDeg,
+  runVolcano
+} from '../../services/api';
 
 export default function LeftSidebar({ selectedNode, uploadedFileData }) {
   const [isRunning, setIsRunning] = useState(false);
   const [hasRun, setHasRun] = useState(false);
+  const [apiResult, setApiResult] = useState(null);
+  const [errorMsg, setErrorMsg] = useState(null);
   const [pThreshold, setPThreshold] = useState(0.05);
   const [fcThreshold, setFcThreshold] = useState(1.0);
+  const [cleanMethod, setCleanMethod] = useState('zero');
+  const [minExpr, setMinExpr] = useState(10.0);
+  const [minSamples, setMinSamples] = useState(2);
 
-  const handleRun = () => {
+  const handleRun = async () => {
     if (!selectedNode) return;
     setIsRunning(true);
     setHasRun(false);
-    setTimeout(() => {
-      setIsRunning(false);
+    setErrorMsg(null);
+    setApiResult(null);
+
+    const nodeType = selectedNode.data.type;
+
+    try {
+      let res = null;
+      if (nodeType === 'file_info') {
+        res = await getFileInfo();
+      } else if (nodeType === 'file_nd') {
+        res = await getFileNd();
+      } else if (nodeType === 'clean_col') {
+        res = await cleanColumn({ columns: 'all', method: cleanMethod });
+      } else if (nodeType === 'filter_genes') {
+        res = await filterGenes({ x_min_expr: minExpr, y_min_samples: minSamples });
+      } else if (nodeType === 'transform_col') {
+        res = await transformColumn({ columns: 'all' });
+      } else if (nodeType === 'box_plot') {
+        res = await getBoxPlot();
+      } else if (nodeType === 'heatmap') {
+        res = await getHeatmap({ method: 'pearson' });
+      } else if (nodeType === 'pca_plot') {
+        res = await getPca({});
+      } else if (nodeType === 'deg_analysis') {
+        res = await runDeg({});
+      } else if (nodeType === 'volcano_plot') {
+        res = await runVolcano({ p_threshold: pThreshold, fc_threshold: fcThreshold });
+      } else {
+        res = { message: "Analysis block executed successfully." };
+      }
+
+      setApiResult(res);
       setHasRun(true);
-    }, 600);
+    } catch (err) {
+      setErrorMsg(err.response?.data?.detail || err.message || "Failed to execute backend analysis.");
+      setHasRun(true);
+    } finally {
+      setIsRunning(false);
+    }
   };
 
   // Reset run state when selected node changes
   React.useEffect(() => {
     setHasRun(false);
+    setApiResult(null);
+    setErrorMsg(null);
   }, [selectedNode]);
 
   if (!selectedNode) {
@@ -38,7 +92,7 @@ export default function LeftSidebar({ selectedNode, uploadedFileData }) {
           </div>
           <p className="text-sm font-semibold text-gray-800">Select a block on the canvas</p>
           <p className="text-xs text-gray-500">
-            Click any analysis block in your workspace canvas to inspect settings, adjust thresholds, and run calculations.
+            Click any analysis block in your workspace canvas to inspect settings and run real backend analysis.
           </p>
         </div>
       </div>
@@ -75,7 +129,46 @@ export default function LeftSidebar({ selectedNode, uploadedFileData }) {
           )}
         </div>
 
-        {/* Sliders for Volcano Plot or Filters if applicable */}
+        {/* Dynamic Controls based on block type */}
+        {nodeType === 'clean_col' && (
+          <div className="bg-lime-50/50 border border-lime-200 p-3 rounded-xl space-y-2 text-xs">
+            <label className="font-bold text-lime-900">Cleaning Method [Y]:</label>
+            <select
+              value={cleanMethod}
+              onChange={(e) => setCleanMethod(e.target.value)}
+              className="w-full bg-white border border-lime-300 rounded-lg p-2 text-gray-800 font-medium"
+            >
+              <option value="zero">Replace NaN with 0</option>
+              <option value="mean">Replace NaN with Mean</option>
+              <option value="median">Replace NaN with Median</option>
+            </select>
+          </div>
+        )}
+
+        {nodeType === 'filter_genes' && (
+          <div className="bg-lime-50/50 border border-lime-200 p-3 rounded-xl space-y-3 text-xs">
+            <div className="font-bold text-lime-900">Filter Genes by [X] and [Y]:</div>
+            <div>
+              <label className="text-[11px] text-gray-700 font-semibold">Min Expression (X): {minExpr}</label>
+              <input
+                type="number"
+                value={minExpr}
+                onChange={(e) => setMinExpr(parseFloat(e.target.value))}
+                className="w-full bg-white border border-lime-300 rounded-lg p-1.5 text-gray-800"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] text-gray-700 font-semibold">Min Samples (Y): {minSamples}</label>
+              <input
+                type="number"
+                value={minSamples}
+                onChange={(e) => setMinSamples(parseInt(e.target.value))}
+                className="w-full bg-white border border-lime-300 rounded-lg p-1.5 text-gray-800"
+              />
+            </div>
+          </div>
+        )}
+
         {nodeType === 'volcano_plot' && (
           <div className="bg-red-50/50 border border-red-200 p-3.5 rounded-xl space-y-3">
             <div className="text-xs font-bold text-red-900 flex items-center space-x-1.5">
@@ -117,7 +210,7 @@ export default function LeftSidebar({ selectedNode, uploadedFileData }) {
           </div>
         )}
 
-        {/* Run Button (As required: "with run button to show the result after drag-and-drop") */}
+        {/* Run Button */}
         <button
           onClick={handleRun}
           disabled={isRunning}
@@ -128,7 +221,7 @@ export default function LeftSidebar({ selectedNode, uploadedFileData }) {
           ) : (
             <>
               <Play className="w-4 h-4 fill-white" />
-              <span>Run Analysis</span>
+              <span>Run Backend Analysis</span>
             </>
           )}
         </button>
@@ -137,45 +230,34 @@ export default function LeftSidebar({ selectedNode, uploadedFileData }) {
         {isRunning && (
           <div className="py-8 text-center text-xs text-gray-500 animate-pulse space-y-2">
             <div className="w-6 h-6 border-2 border-red-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p>Executing backend engine computation for {nodeName}...</p>
+            <p>Running Python engine computation...</p>
           </div>
         )}
 
-        {hasRun && !isRunning && (
+        {hasRun && errorMsg && (
+          <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-start space-x-2 text-red-700 text-xs">
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+            <div><span className="font-bold">Error:</span> {errorMsg}</div>
+          </div>
+        )}
+
+        {hasRun && !isRunning && !errorMsg && apiResult && (
           <div className="space-y-3 animate-fade-in">
             <div className="flex items-center space-x-2 text-xs font-bold text-green-700 bg-green-50 border border-green-200 p-2.5 rounded-lg">
               <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
-              <span>Computation Successful</span>
+              <span>Backend Computation Successful</span>
             </div>
 
             {/* Results based on node type */}
             {nodeType === 'file_info' && (
-              <div className="bg-slate-900 text-slate-100 p-3 rounded-xl font-mono text-[11px] overflow-x-auto space-y-1">
-                <p className="text-red-400 font-bold">{"<class 'pandas.core.frame.DataFrame'>"}</p>
-                <p>RangeIndex: {uploadedFileData?.rows || 150} entries, 0 to {(uploadedFileData?.rows || 150) - 1}</p>
-                <p>Data columns (total {uploadedFileData?.columns || 6} cols):</p>
-                <div className="text-slate-400 pt-1 border-t border-slate-700 space-y-0.5">
-                  {(uploadedFileData?.column_names || ['Gene_ID', 'Control_1', 'Control_2', 'Treat_1', 'Treat_2']).map((col, idx) => (
-                    <p key={idx}> #{idx}: {col} (non-null float64)</p>
-                  ))}
-                </div>
+              <div className="bg-slate-900 text-slate-100 p-3 rounded-xl font-mono text-[11px] overflow-x-auto whitespace-pre-wrap">
+                {apiResult.info}
               </div>
             )}
 
             {nodeType === 'file_nd' && (
-              <div className="bg-white border border-gray-200 rounded-xl overflow-hidden text-xs shadow-2xs">
-                <div className="bg-gray-100 px-3 py-2 font-bold text-gray-800 border-b border-gray-200">
-                  File Numerical Description (Biologist-Friendly)
-                </div>
-                <div className="divide-y divide-gray-100">
-                  <div className="p-2 flex justify-between"><span className="text-gray-500">Total Count</span><span className="font-semibold">150 samples</span></div>
-                  <div className="p-2 flex justify-between"><span className="text-gray-500">Average</span><span className="font-semibold">42.85 counts</span></div>
-                  <div className="p-2 flex justify-between"><span className="text-gray-500">Variation (Std Dev)</span><span className="font-semibold">18.42</span></div>
-                  <div className="p-2 flex justify-between"><span className="text-gray-500">25th Percentile (Lower)</span><span className="font-semibold">12.50</span></div>
-                  <div className="p-2 flex justify-between"><span className="text-gray-500">50th Percentile (Median)</span><span className="font-semibold">38.00</span></div>
-                  <div className="p-2 flex justify-between"><span className="text-gray-500">75th Percentile (Upper)</span><span className="font-semibold">64.20</span></div>
-                  <div className="p-2 flex justify-between"><span className="text-gray-500">Maximum</span><span className="font-semibold">128.50</span></div>
-                </div>
+              <div className="bg-slate-900 text-slate-100 p-3 rounded-xl font-mono text-[11px] overflow-x-auto whitespace-pre-wrap">
+                {apiResult.nd}
               </div>
             )}
 
@@ -183,73 +265,45 @@ export default function LeftSidebar({ selectedNode, uploadedFileData }) {
               <div className="bg-lime-50 border border-lime-200 p-3.5 rounded-xl space-y-2 text-xs text-lime-900">
                 <p className="font-bold flex items-center space-x-1.5">
                   <RefreshCw className="w-4 h-4 text-lime-600" />
-                  <span>Preprocessing Complete</span>
+                  <span>{apiResult.message}</span>
                 </p>
-                <p className="text-[11px] text-gray-600">
-                  Successfully processed DataFrame. Data shape: {uploadedFileData?.rows || 150} rows &times; {uploadedFileData?.columns || 6} columns ready for downstream analysis.
+                <p className="text-[11px] text-gray-700">
+                  Current Data Shape: <strong className="text-gray-900">{apiResult.rows} rows &times; {apiResult.columns} cols</strong>
                 </p>
               </div>
             )}
 
-            {nodeType === 'box_plot' && (
+            {(nodeType === 'box_plot' || nodeType === 'heatmap' || nodeType === 'pca_plot' || nodeType === 'volcano_plot') && (
               <div className="bg-white border border-orange-200 p-3 rounded-xl space-y-2 shadow-2xs">
-                <div className="text-xs font-bold text-orange-900">Expression Distribution Box Plot</div>
-                <div className="h-40 bg-orange-50/50 rounded-lg flex items-center justify-center border border-orange-100 text-orange-700 font-semibold text-xs">
-                  📊 [Interactive Plotly Box Plot Rendered]
+                <div className="text-xs font-bold text-orange-900">Plotly Interactive Figure Generated</div>
+                <div className="h-36 bg-orange-50/50 rounded-lg flex flex-col items-center justify-center border border-orange-100 text-orange-700 font-semibold text-xs space-y-1">
+                  <span>📊 [Plotly JSON Schema Loaded]</span>
+                  <span className="text-[10px] text-gray-500">Traces: {apiResult.data?.length || 1} | Layout: OK</span>
                 </div>
-                <p className="text-[11px] text-gray-500">Comparing expression value distributions across all sample columns.</p>
-              </div>
-            )}
-
-            {nodeType === 'heatmap' && (
-              <div className="bg-white border border-orange-200 p-3 rounded-xl space-y-2 shadow-2xs">
-                <div className="text-xs font-bold text-orange-900">Sample Correlation Heatmap</div>
-                <div className="h-40 bg-orange-50/50 rounded-lg flex items-center justify-center border border-orange-100 text-orange-700 font-semibold text-xs">
-                  🔥 [Interactive Plotly Heatmap Rendered]
-                </div>
-                <p className="text-[11px] text-gray-500">Pearson correlation matrix verifying replicate clustering and outlier detection.</p>
-              </div>
-            )}
-
-            {nodeType === 'pca_plot' && (
-              <div className="bg-white border border-orange-200 p-3 rounded-xl space-y-2 shadow-2xs">
-                <div className="text-xs font-bold text-orange-900">PCA Plot (PC1 vs PC2)</div>
-                <div className="h-40 bg-orange-50/50 rounded-lg flex items-center justify-center border border-orange-100 text-orange-700 font-semibold text-xs">
-                  🟢 [PCA Plot: 78.4% Variance Explained]
-                </div>
-                <p className="text-[11px] text-gray-500">Control vs Treatment sample grouping visualization.</p>
+                <p className="text-[11px] text-gray-500">Successfully computed via backend Plotly engine.</p>
               </div>
             )}
 
             {nodeType === 'deg_analysis' && (
               <div className="bg-white border border-blue-200 rounded-xl overflow-hidden text-xs shadow-2xs">
                 <div className="bg-blue-100 px-3 py-2 font-bold text-blue-900 border-b border-blue-200 flex justify-between items-center">
-                  <span>DEG Table (Top Genes)</span>
-                  <span className="text-[10px] bg-blue-200 px-1.5 py-0.5 rounded text-blue-800">🟪 Output Table</span>
+                  <span>DEG Table (Scipy T-test)</span>
+                  <span className="text-[10px] bg-blue-200 px-1.5 py-0.5 rounded text-blue-800">🟪 {apiResult.deg_results?.length || 0} Genes</span>
                 </div>
-                <div className="p-2 space-y-1.5 font-mono text-[11px]">
+                <div className="p-2 space-y-1.5 font-mono text-[10px] max-h-48 overflow-y-auto">
                   <div className="flex justify-between border-b border-gray-100 pb-1 font-bold text-gray-700">
-                    <span>Gene ID</span><span>Log2 FC</span><span>P-value</span>
+                    <span>Gene</span><span>Log2FC</span><span>P-val</span>
                   </div>
-                  <div className="flex justify-between text-red-600 font-semibold"><span>BRCA1</span><span>+3.25</span><span>0.0001</span></div>
-                  <div className="flex justify-between text-blue-600 font-semibold"><span>TP53</span><span>-2.84</span><span>0.0003</span></div>
-                  <div className="flex justify-between text-red-600 font-semibold"><span>EGFR</span><span>+2.10</span><span>0.0012</span></div>
-                  <div className="flex justify-between text-gray-600"><span>GAPDH</span><span>+0.05</span><span>0.6540</span></div>
+                  {apiResult.deg_results?.slice(0, 10).map((row, idx) => (
+                    <div key={idx} className="flex justify-between text-gray-800">
+                      <span className="font-semibold">{row["Gene ID"]}</span>
+                      <span className={row["Log2 Fold Change"] >= 0 ? "text-red-600" : "text-blue-600"}>
+                        {row["Log2 Fold Change"].toFixed(2)}
+                      </span>
+                      <span>{row["P-value"].toExponential(2)}</span>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            )}
-
-            {nodeType === 'volcano_plot' && (
-              <div className="bg-white border border-blue-200 p-3 rounded-xl space-y-2 shadow-2xs">
-                <div className="text-xs font-bold text-blue-900">
-                  {`Volcano Plot (p < ${pThreshold}, |Log2 FC| ≥ ${fcThreshold})`}
-                </div>
-                <div className="h-44 bg-blue-50/50 rounded-lg flex flex-col items-center justify-center border border-blue-100 text-blue-700 font-semibold text-xs space-y-1">
-                  <span>🌋 [Interactive Plotly Volcano Scatter]</span>
-                  <span className="text-[10px] text-red-600">&bull; 14 Upregulated</span>
-                  <span className="text-[10px] text-blue-600">&bull; 9 Downregulated</span>
-                </div>
-                <p className="text-[11px] text-gray-500">Instant visualization of significantly altered genes for biologist interpretation.</p>
               </div>
             )}
           </div>

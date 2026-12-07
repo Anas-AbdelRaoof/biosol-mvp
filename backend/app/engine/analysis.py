@@ -3,6 +3,8 @@ import numpy as np
 from scipy import stats
 import plotly.express as px
 import plotly.graph_objects as go
+import plotly.utils
+import json
 from typing import List, Dict, Any, Union
 
 def differential_expression_analysis(
@@ -156,4 +158,4 @@ def generate_volcano_plot(
         font=dict(family="Arial", size=12)
     )
 
-    return fig.to_dict()
+    return json.loads(json.dumps(fig.to_dict(), cls=plotly.utils.PlotlyJSONEncoder))

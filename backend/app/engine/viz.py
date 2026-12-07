@@ -2,6 +2,8 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
+import plotly.utils
+import json
 from sklearn.decomposition import PCA
 from typing import List, Optional, Dict, Any
 
@@ -28,7 +30,7 @@ def generate_box_plot(df: pd.DataFrame) -> Dict[str, Any]:
         yaxis_title="Expression Value",
         font=dict(family="Arial", size=12)
     )
-    return fig.to_dict()
+    return json.loads(json.dumps(fig.to_dict(), cls=plotly.utils.PlotlyJSONEncoder))
 
 def generate_correlation_heatmap(df: pd.DataFrame, method: str = "pearson") -> Dict[str, Any]:
     """
@@ -55,7 +57,7 @@ def generate_correlation_heatmap(df: pd.DataFrame, method: str = "pearson") -> D
         template="plotly_white",
         font=dict(family="Arial", size=12)
     )
-    return fig.to_dict()
+    return json.loads(json.dumps(fig.to_dict(), cls=plotly.utils.PlotlyJSONEncoder))
 
 def generate_pca_plot(df: pd.DataFrame, group_mapping: Optional[Dict[str, str]] = None, sample_group_column: Optional[str] = None) -> Dict[str, Any]:
     """
@@ -112,4 +114,4 @@ def generate_pca_plot(df: pd.DataFrame, group_mapping: Optional[Dict[str, str]] 
         template="plotly_white",
         font=dict(family="Arial", size=12)
     )
-    return fig.to_dict()
+    return json.loads(json.dumps(fig.to_dict(), cls=plotly.utils.PlotlyJSONEncoder))
