@@ -1,5 +1,5 @@
 # Biosol
-Wait for a few hours to be deplyed*
+Wait for a few hours to be deployed*
 ## What is Biosol
 Biosol is a drag-and-drop tool to analyze genetic data in hours instead of weeks, instead of calling statisticians or learning programming.
 ## Who can use Biosol
@@ -11,4 +11,4 @@ So far, no license chosen. You can contact [me](anas.abdelraoof.ar@gmail.com) if
 ## What will be available
 Based on suggestions of the community I will edit the MVP.
 ## What is Biosol type
-Now, Biosol is an open-source project, I applyed Y Combinator for Winter 2027 but Biosol was not selected. I will apply again, Spring 2027.
+Now, Biosol is an open-source project, I applied Y Combinator for Winter 2027 but Biosol was not selected. I will apply again, Spring 2027.
