@@ -6,7 +6,7 @@ COPY backend/ ./backend/
 
 WORKDIR /app/backend
 
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r backend/requirements.txt
 
 EXPOSE 8000
 
