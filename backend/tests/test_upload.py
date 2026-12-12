@@ -32,3 +32,22 @@ def test_upload_non_csv_failure():
     )
     assert response.status_code == 400
     assert "Only CSV file type is supported" in response.json()["detail"]
+
+def test_get_synthetic_files():
+    response = client.get("/api/synthetic-files")
+    assert response.status_code == 200
+    data = response.json()
+    assert "files" in data
+    assert len(data["files"]) >= 3
+
+def test_load_synthetic_file():
+    response = client.post(
+        "/api/load-synthetic",
+        json={"filename": "synthetic_rnaseq_mouse.csv"}
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["filename"] == "synthetic_rnaseq_mouse.csv"
+    assert data["rows"] > 0
+    assert data["columns"] > 0
+

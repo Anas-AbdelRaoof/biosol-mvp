@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Play, FileText, BarChart2, PieChart, Activity, Layers, CheckCircle2, Sliders, RefreshCw, Filter, AlertCircle } from 'lucide-react';
+import createPlotlyComponent from 'react-plotly.js/factory';
+import Plotly from 'plotly.js-dist-min';
 import {
   getFileInfo,
   getFileNd,
@@ -13,7 +15,9 @@ import {
   runVolcano
 } from '../../services/api';
 
-export default function LeftSidebar({ selectedNode, uploadedFileData }) {
+const Plot = createPlotlyComponent(Plotly);
+
+export default function LeftSidebar({ selectedNode, uploadedFileData, width = 320, onResize }) {
   const [isRunning, setIsRunning] = useState(false);
   const [hasRun, setHasRun] = useState(false);
   const [apiResult, setApiResult] = useState(null);
@@ -78,15 +82,23 @@ export default function LeftSidebar({ selectedNode, uploadedFileData }) {
 
   if (!selectedNode) {
     return (
-      <div className="w-80 bg-white border-r border-gray-200 flex flex-col h-full shadow-sm z-20">
-        <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+      <div 
+        style={{ width: `${width}px` }}
+        className="relative bg-white border-r border-gray-200 flex flex-col h-full shadow-sm z-20 overflow-x-auto overflow-y-hidden shrink-0"
+      >
+        <div
+          onMouseDown={onResize}
+          className="absolute top-0 right-0 w-2 h-full cursor-ew-resize hover:bg-red-500 transition-colors z-30"
+          title="Drag to resize sidebar"
+        />
+        <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between min-w-[260px]">
           <div className="flex items-center space-x-2">
             <BarChart2 className="w-5 h-5 text-red-600" />
             <h2 className="font-bold text-gray-800 text-sm tracking-tight">Result Window</h2>
           </div>
           <span className="text-xs text-gray-400 font-medium">No Node Selected</span>
         </div>
-        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-3">
+        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-3 min-w-[260px]">
           <div className="p-4 bg-red-50 text-red-600 rounded-full">
             <FileText className="w-8 h-8" />
           </div>
@@ -104,9 +116,17 @@ export default function LeftSidebar({ selectedNode, uploadedFileData }) {
   const category = selectedNode.data.category;
 
   return (
-    <div className="w-80 bg-white border-r border-gray-200 flex flex-col h-full shadow-sm z-20 overflow-hidden">
+    <div 
+      style={{ width: `${width}px` }}
+      className="relative bg-white border-r border-gray-200 flex flex-col h-full shadow-sm z-20 overflow-x-auto overflow-y-hidden shrink-0"
+    >
+      <div
+        onMouseDown={onResize}
+        className="absolute top-0 right-0 w-2 h-full cursor-ew-resize hover:bg-red-500 transition-colors z-30"
+        title="Drag to resize sidebar"
+      />
       {/* Header */}
-      <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+      <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between min-w-[260px]">
         <div className="flex items-center space-x-2">
           <BarChart2 className="w-5 h-5 text-red-600" />
           <h2 className="font-bold text-gray-800 text-sm tracking-tight">Result Window</h2>
@@ -116,7 +136,7 @@ export default function LeftSidebar({ selectedNode, uploadedFileData }) {
         </span>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto overflow-x-auto p-4 space-y-4 min-w-[260px]">
         {/* Selected Block Info Card */}
         <div className="bg-gray-50 border border-gray-200 p-3.5 rounded-xl space-y-2">
           <div className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Selected Block</div>
@@ -276,9 +296,17 @@ export default function LeftSidebar({ selectedNode, uploadedFileData }) {
             {(nodeType === 'box_plot' || nodeType === 'heatmap' || nodeType === 'pca_plot' || nodeType === 'volcano_plot') && (
               <div className="bg-white border border-orange-200 p-3 rounded-xl space-y-2 shadow-2xs">
                 <div className="text-xs font-bold text-orange-900">Plotly Interactive Figure Generated</div>
-                <div className="h-36 bg-orange-50/50 rounded-lg flex flex-col items-center justify-center border border-orange-100 text-orange-700 font-semibold text-xs space-y-1">
-                  <span>📊 [Plotly JSON Schema Loaded]</span>
-                  <span className="text-[10px] text-gray-500">Traces: {apiResult.data?.length || 1} | Layout: OK</span>
+                <div className="w-full h-72 bg-white rounded-lg overflow-hidden border border-orange-100">
+                  <Plot
+                    data={apiResult.data || []}
+                    layout={{
+                      ...(apiResult.layout || {}),
+                      autosize: true,
+                      margin: { t: 30, r: 20, l: 40, b: 40 },
+                    }}
+                    config={{ responsive: true, displayModeBar: true }}
+                    style={{ width: '100%', height: '100%' }}
+                  />
                 </div>
                 <p className="text-[11px] text-gray-500">Successfully computed via backend Plotly engine.</p>
               </div>

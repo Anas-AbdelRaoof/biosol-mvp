@@ -8,6 +8,48 @@ export default function App() {
   const [currentStep, setCurrentStep] = useState('landing'); // 'landing' | 'workspace'
   const [uploadedFileData, setUploadedFileData] = useState(null);
   const [selectedNode, setSelectedNode] = useState(null);
+  const [rightSidebarWidth, setRightSidebarWidth] = useState(300);
+  const [leftSidebarWidth, setLeftSidebarWidth] = useState(320);
+
+  const handleResizeRight = (e) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startWidth = rightSidebarWidth;
+
+    const onMouseMove = (moveEvent) => {
+      const delta = moveEvent.clientX - startX;
+      const newWidth = Math.max(180, Math.min(500, startWidth + delta));
+      setRightSidebarWidth(newWidth);
+    };
+
+    const onMouseUp = () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  };
+
+  const handleResizeLeft = (e) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startWidth = leftSidebarWidth;
+
+    const onMouseMove = (moveEvent) => {
+      const delta = moveEvent.clientX - startX;
+      const newWidth = Math.max(180, Math.min(500, startWidth + delta));
+      setLeftSidebarWidth(newWidth);
+    };
+
+    const onMouseUp = () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  };
 
   const handleContinueToWorkspace = (fileData) => {
     setUploadedFileData(fileData);
@@ -20,7 +62,7 @@ export default function App() {
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden font-sans">
-      <RightSidebar />
+      <RightSidebar width={rightSidebarWidth} onResize={handleResizeRight} />
       <div className="flex-1 flex flex-col relative overflow-hidden">
         <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between shadow-2xs z-30">
           <div className="flex items-center space-x-3">
@@ -47,7 +89,12 @@ export default function App() {
         </header>
 
         <div className="flex-1 flex overflow-hidden">
-          <LeftSidebar selectedNode={selectedNode} uploadedFileData={uploadedFileData} />
+          <LeftSidebar 
+            selectedNode={selectedNode} 
+            uploadedFileData={uploadedFileData} 
+            width={leftSidebarWidth} 
+            onResize={handleResizeLeft} 
+          />
           <Canvas onSelectNode={setSelectedNode} uploadedFileData={uploadedFileData} />
         </div>
       </div>

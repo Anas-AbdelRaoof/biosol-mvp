@@ -15,6 +15,16 @@ export const uploadCsvFile = async (file) => {
   return response.data;
 };
 
+export const getSyntheticFiles = async () => {
+  const response = await axios.get(`${API_BASE_URL}/api/synthetic-files`);
+  return response.data;
+};
+
+export const loadSyntheticFile = async (filename) => {
+  const response = await axios.post(`${API_BASE_URL}/api/load-synthetic`, { filename });
+  return response.data;
+};
+
 export const getFileInfo = async () => {
   const response = await axios.get(`${API_BASE_URL}/api/overview/info`);
   return response.data;

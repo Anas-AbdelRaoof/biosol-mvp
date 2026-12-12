@@ -4,6 +4,7 @@ from fastapi.responses import Response
 import pandas as pd
 import numpy as np
 import io
+from pathlib import Path
 from typing import List, Dict, Any, Optional
 
 from app.engine.overview import get_file_info, get_file_nd
@@ -64,6 +65,60 @@ async def upload_file(file: UploadFile = File(...)):
         "columns": len(df.columns),
         "column_names": list(df.columns),
         "message": "File uploaded successfully and ready for analysis."
+    }
+
+DATA_DIR = Path(__file__).parent.parent.parent / "data"
+
+@app.get("/api/synthetic-files")
+def get_synthetic_files():
+    if not DATA_DIR.exists():
+        return {"files": []}
+    files = []
+    for f in sorted(DATA_DIR.glob("*.csv")):
+        try:
+            df = pd.read_csv(f)
+            rows = len(df)
+            cols = len(df.columns)
+        except Exception:
+            rows = 0
+            cols = 0
+        files.append({
+            "filename": f.name,
+            "rows": rows,
+            "columns": cols,
+            "size": f.stat().st_size if f.exists() else 0
+        })
+    return {"files": files}
+
+@app.post("/api/load-synthetic")
+def load_synthetic_file(payload: Dict[str, Any] = Body(...)):
+    filename = payload.get("filename")
+    if not filename:
+        raise HTTPException(status_code=400, detail="Filename not specified.")
+    
+    file_path = DATA_DIR / filename
+    if not file_path.exists() or not file_path.is_file():
+        raise HTTPException(status_code=404, detail=f"Synthetic file {filename} not found.")
+    
+    try:
+        df = pd.read_csv(file_path)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid CSV file: {str(e)}")
+
+    if df.empty or len(df.columns) == 0:
+        raise HTTPException(status_code=400, detail="The CSV file contains no data or columns.")
+    
+    session_store["df"] = df
+    session_store["filename"] = filename
+    session_store["processed_df"] = df.copy()
+    
+    return {
+        "filename": filename,
+        "size": file_path.stat().st_size,
+        "rows": len(df),
+        "columns": len(df.columns),
+        "column_names": list(df.columns),
+        "message": "Synthetic dataset loaded successfully and ready for analysis."
     }
 
 def get_current_df() -> pd.DataFrame:

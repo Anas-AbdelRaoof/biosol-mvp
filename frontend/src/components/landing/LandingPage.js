@@ -1,25 +1,58 @@
 import React, { useState, useRef } from 'react';
-import { Upload, FileText, AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { uploadCsvFile } from '../../services/api';
+import { Upload, FileText, AlertCircle, ArrowRight, CheckCircle2, Database, FolderOpen, ChevronLeft } from 'lucide-react';
+import { uploadCsvFile, getSyntheticFiles, loadSyntheticFile } from '../../services/api';
 
 export default function LandingPage({ onContinue }) {
-  const [file, setFile] = useState(null);
   const [fileDetails, setFileDetails] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
+  const [dropdownStep, setDropdownStep] = useState('main'); // 'main', 'csv-options', 'synthetic-list'
+  const [syntheticFiles, setSyntheticFiles] = useState([]);
+  const [loadingSyntheticFiles, setLoadingSyntheticFiles] = useState(false);
   
   const fileInputRef = useRef(null);
 
   const handleUploadClick = () => {
     setShowDropdown(!showDropdown);
+    setDropdownStep('main');
+    setError('');
   };
 
-  const handleSelectFileType = (type) => {
+  const handleSelectCsvOption = async (option) => {
+    if (option === 'synthetic') {
+      setLoadingSyntheticFiles(true);
+      setError('');
+      try {
+        const res = await getSyntheticFiles();
+        setSyntheticFiles(res.files || []);
+        setDropdownStep('synthetic-list');
+      } catch (err) {
+        setError(err.response?.data?.detail || err.message);
+      } finally {
+        setLoadingSyntheticFiles(false);
+      }
+    } else if (option === 'computer') {
+      setShowDropdown(false);
+      setError('');
+      if (fileInputRef.current) {
+        fileInputRef.current.click();
+      }
+    }
+  };
+
+  const handleSelectSyntheticFile = async (filename) => {
     setShowDropdown(false);
     setError('');
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
+    setLoading(true);
+    try {
+      const response = await loadSyntheticFile(filename);
+      setFileDetails(response);
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message);
+      setFileDetails(null);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -27,7 +60,6 @@ export default function LandingPage({ onContinue }) {
     const selectedFile = e.target.files[0];
     if (!selectedFile) return;
 
-    setFile(selectedFile);
     setError('');
     setLoading(true);
 
@@ -36,7 +68,6 @@ export default function LandingPage({ onContinue }) {
       setFileDetails(response);
     } catch (err) {
       setError(err.response?.data?.detail || err.message);
-      setFile(null);
       setFileDetails(null);
     } finally {
       setLoading(false);
@@ -45,11 +76,12 @@ export default function LandingPage({ onContinue }) {
 
   return (
     <div className="min-h-screen bg-white flex flex-col justify-between p-6 md:p-12">
-      {/* Hidden file input handled entirely by backend/app/main.py */}
+      {/* Hidden file input for uploading from computer */}
       <input
         type="file"
         ref={fileInputRef}
         onChange={handleFileChange}
+        accept=".csv"
         className="hidden"
       />
 
@@ -81,31 +113,132 @@ export default function LandingPage({ onContinue }) {
             <span>Upload file</span>
           </button>
 
-          {/* File type selection dropdown */}
+          {/* Multi-step dropdown */}
           {showDropdown && (
-            <div className="absolute top-full mt-2 w-full max-w-md bg-white border border-red-100 rounded-xl shadow-xl overflow-hidden z-10">
-              <div className="p-2 text-xs font-semibold text-red-500 uppercase tracking-wider border-b border-red-50 bg-red-50">
-                Select File Type
-              </div>
-              <button
-                onClick={() => handleSelectFileType('csv')}
-                className="w-full text-left px-4 py-3 hover:bg-red-50 text-gray-800 font-medium flex items-center justify-between transition-colors"
-              >
-                <span className="flex items-center space-x-2">
-                  <FileText className="w-5 h-5 text-red-600" />
-                  <span>CSV (Genetic Data)</span>
-                </span>
-                <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">Available</span>
-              </button>
-              <button
-                onClick={() => handleSelectFileType('fastq')}
-                className="w-full text-left px-4 py-3 hover:bg-gray-50 text-gray-400 font-medium flex items-center justify-between transition-colors"
-              >
-                <span className="flex items-center space-x-2">
-                  <FileText className="w-5 h-5 text-gray-300" />
-                  <span>FASTQ (Coming Soon)</span>
-                </span>
-              </button>
+            <div className="absolute top-full mt-2 w-full max-w-md bg-white border border-red-100 rounded-xl shadow-xl overflow-hidden z-10 animate-fade-in">
+              
+              {/* Step 1: Main format choice (CSV vs FASTQ) */}
+              {dropdownStep === 'main' && (
+                <>
+                  <div className="p-3 text-xs font-semibold text-red-500 uppercase tracking-wider border-b border-red-50 bg-red-50 flex items-center justify-between">
+                    <span>Select File Format</span>
+                  </div>
+                  <button
+                    onClick={() => setDropdownStep('csv-options')}
+                    className="w-full text-left px-4 py-3.5 hover:bg-red-50 text-gray-800 font-medium flex items-center justify-between transition-colors cursor-pointer border-b border-gray-50"
+                  >
+                    <span className="flex items-center space-x-3">
+                      <FileText className="w-5 h-5 text-red-600" />
+                      <div>
+                        <div className="font-semibold">CSV (Comma Separated Values)</div>
+                        <div className="text-xs text-gray-500">Genetic expression tables & matrices</div>
+                      </div>
+                    </span>
+                    <span className="text-xs bg-red-100 text-red-700 px-2.5 py-1 rounded-full font-semibold">Available</span>
+                  </button>
+                  <button
+                    disabled
+                    className="w-full text-left px-4 py-3.5 bg-gray-50 text-gray-400 font-medium flex items-center justify-between cursor-not-allowed"
+                  >
+                    <span className="flex items-center space-x-3">
+                      <FileText className="w-5 h-5 text-gray-300" />
+                      <div>
+                        <div className="font-semibold">FASTQ (Sequencing Data)</div>
+                        <div className="text-xs text-gray-400">Raw sequencing reads</div>
+                      </div>
+                    </span>
+                    <span className="text-xs bg-gray-200 text-gray-600 px-2.5 py-1 rounded-full">Soon</span>
+                  </button>
+                </>
+              )}
+
+              {/* Step 2: CSV options (Synthetic Data vs Upload from Computer) */}
+              {dropdownStep === 'csv-options' && (
+                <>
+                  <div className="p-3 text-xs font-semibold text-red-500 uppercase tracking-wider border-b border-red-50 bg-red-50 flex items-center justify-between">
+                    <button 
+                      onClick={() => setDropdownStep('main')}
+                      className="flex items-center space-x-1 text-red-600 hover:text-red-800 cursor-pointer font-bold"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      <span>Back</span>
+                    </button>
+                    <span>Choose CSV Source</span>
+                    <span className="w-8"></span>
+                  </div>
+                  <button
+                    onClick={() => handleSelectCsvOption('synthetic')}
+                    className="w-full text-left px-4 py-3.5 hover:bg-red-50 text-gray-800 font-medium flex items-center justify-between transition-colors cursor-pointer border-b border-gray-50"
+                  >
+                    <span className="flex items-center space-x-3">
+                      <Database className="w-5 h-5 text-red-600" />
+                      <div>
+                        <div className="font-semibold">Using our ready synthetic data</div>
+                        <div className="text-xs text-gray-500">Choose from pre-loaded sample datasets in data/</div>
+                      </div>
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-gray-400" />
+                  </button>
+                  <button
+                    onClick={() => handleSelectCsvOption('computer')}
+                    className="w-full text-left px-4 py-3.5 hover:bg-red-50 text-gray-800 font-medium flex items-center justify-between transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center space-x-3">
+                      <FolderOpen className="w-5 h-5 text-red-600" />
+                      <div>
+                        <div className="font-semibold">Uploading your own file</div>
+                        <div className="text-xs text-gray-500">Select CSV file from your computer folders</div>
+                      </div>
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-gray-400" />
+                  </button>
+                </>
+              )}
+
+              {/* Step 3: Synthetic file list from data/ */}
+              {dropdownStep === 'synthetic-list' && (
+                <>
+                  <div className="p-3 text-xs font-semibold text-red-500 uppercase tracking-wider border-b border-red-50 bg-red-50 flex items-center justify-between">
+                    <button 
+                      onClick={() => setDropdownStep('csv-options')}
+                      className="flex items-center space-x-1 text-red-600 hover:text-red-800 cursor-pointer font-bold"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      <span>Back</span>
+                    </button>
+                    <span>Select Synthetic Dataset</span>
+                    <span className="w-8"></span>
+                  </div>
+                  <div className="max-h-60 overflow-y-auto divide-y divide-gray-100">
+                    {loadingSyntheticFiles ? (
+                      <div className="p-4 text-center text-xs text-red-600 animate-pulse">
+                        Loading available synthetic datasets...
+                      </div>
+                    ) : syntheticFiles.length === 0 ? (
+                      <div className="p-4 text-center text-xs text-gray-500">
+                        No synthetic files found in data/
+                      </div>
+                    ) : (
+                      syntheticFiles.map((synthFile) => (
+                        <button
+                          key={synthFile.filename}
+                          onClick={() => handleSelectSyntheticFile(synthFile.filename)}
+                          className="w-full text-left px-4 py-3 hover:bg-red-50 text-gray-800 flex items-center justify-between transition-colors cursor-pointer"
+                        >
+                          <div className="min-w-0 pr-2">
+                            <div className="text-sm font-bold text-gray-900 truncate">{synthFile.filename}</div>
+                            <div className="text-xs text-gray-500">
+                              Rows: {synthFile.rows} • Columns: {synthFile.columns} • {(synthFile.size / 1024).toFixed(1)} KB
+                            </div>
+                          </div>
+                          <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded shrink-0 font-medium">Select</span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </>
+              )}
+
             </div>
           )}
         </div>

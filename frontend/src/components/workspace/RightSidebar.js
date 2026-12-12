@@ -13,7 +13,7 @@ import {
   HelpCircle
 } from 'lucide-react';
 
-export default function RightSidebar({ onAddNode }) {
+export default function RightSidebar({ onAddNode, width = 300, onResize }) {
   // Scratch-like expandable groups state
   const [expandedGroups, setExpandedGroups] = useState({
     overview: true,
@@ -101,8 +101,16 @@ export default function RightSidebar({ onAddNode }) {
   ];
 
   return (
-    <aside className="w-80 bg-white border-l border-gray-200 flex flex-col h-full shadow-sm z-20 overflow-hidden">
-      <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+    <aside 
+      style={{ width: `${width}px` }} 
+      className="relative bg-white border-r border-gray-200 flex flex-col h-full shadow-sm z-20 overflow-x-auto overflow-y-hidden shrink-0"
+    >
+      <div 
+        onMouseDown={onResize}
+        className="absolute top-0 right-0 w-2 h-full cursor-ew-resize hover:bg-red-500 transition-colors z-30"
+        title="Drag to resize sidebar"
+      />
+      <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between min-w-[260px]">
         <div className="flex items-center space-x-2">
           <Layers className="w-5 h-5 text-red-600" />
           <h2 className="font-bold text-gray-800 text-sm tracking-tight">Analysis Blocks</h2>
@@ -112,7 +120,7 @@ export default function RightSidebar({ onAddNode }) {
         </span>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+      <div className="flex-1 overflow-y-auto overflow-x-auto p-3 space-y-3 min-w-[260px]">
         <p className="text-xs text-gray-500 px-1 mb-2">
           Drag blocks onto the canvas or click to add. Follow path: <span className="font-semibold text-gray-700">Upload → Clean → Filter → Transform</span>.
         </p>
